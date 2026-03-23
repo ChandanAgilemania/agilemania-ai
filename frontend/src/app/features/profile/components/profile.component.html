@@ -1,0 +1,309 @@
+<div class="profile">
+  <!-- Header -->
+  <div class="profile__header">
+    <h1 class="profile__title">My Profile</h1>
+    <p class="profile__subtitle">View and update your professional information</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="profile__loading">
+      <div class="profile__spinner"></div>
+      <p>Loading profile...</p>
+    </div>
+  } @else if (!profile()) {
+    <div class="profile__empty">
+      <p>No profile found. Please complete onboarding first.</p>
+      <button class="profile__btn profile__btn--primary" routerLink="/onboarding">Start Onboarding</button>
+    </div>
+  } @else {
+    <!-- Messages -->
+    @if (successMessage()) {
+      <div class="profile__alert profile__alert--success">
+        {{ successMessage() }}
+      </div>
+    }
+    @if (errorMessage()) {
+      <div class="profile__alert profile__alert--error">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <div class="profile__content">
+      <!-- Section 1: Personal Info + Photo -->
+      <div class="profile__section">
+        <h2 class="profile__section-title">Personal Information</h2>
+
+        <!-- Photo upload -->
+        <div class="profile__photo-section">
+          <div class="profile__photo-preview">
+            @if (photoPreviewUrl()) {
+              <img [src]="photoPreviewUrl()" alt="Profile photo" class="profile__photo-img" />
+            } @else if (profile()?.photo_path) {
+              <img [src]="profile()?.photo_path" alt="Profile photo" class="profile__photo-img" />
+            } @else {
+              <div class="profile__photo-placeholder">
+                {{ profile()?.parsed_name?.charAt(0)?.toUpperCase() || '?' }}
+              </div>
+            }
+          </div>
+          <div class="profile__photo-actions">
+            <label class="profile__btn profile__btn--outline profile__btn--sm">
+              Choose Photo
+              <input type="file" accept="image/*" (change)="onPhotoSelected($event)" hidden />
+            </label>
+            @if (selectedPhoto) {
+              <button
+                class="profile__btn profile__btn--primary profile__btn--sm"
+                (click)="uploadPhoto()"
+                [disabled]="isUploadingPhoto()">
+                @if (isUploadingPhoto()) {
+                  <span class="profile__spinner--sm"></span> Uploading...
+                } @else {
+                  Upload
+                }
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Personal info form -->
+        <form [formGroup]="personalInfoForm" (ngSubmit)="savePersonalInfo()" class="profile__form">
+          <div class="profile__form-grid">
+            <div class="profile__field">
+              <label class="profile__label">Full Name</label>
+              <input type="text" formControlName="parsed_name" class="profile__input" placeholder="Your full name" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Age <span class="profile__optional">(Optional)</span></label>
+              <input type="text" formControlName="parsed_age" class="profile__input" placeholder="e.g. 30" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Phone Number</label>
+              <app-intl-phone-input
+                #phoneInputRef
+                formControlName="parsed_phone"
+                [initialCountry]="'in'"
+                (countryChange)="onCountryChange($event)"
+                placeholder="Phone number">
+              </app-intl-phone-input>
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Email</label>
+              <input type="email" formControlName="parsed_email" class="profile__input" placeholder="your@email.com" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Current Job Title</label>
+              <input type="text" formControlName="parsed_job_title" class="profile__input" placeholder="e.g. Senior Developer" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Experience (Years)</label>
+              <input type="number" formControlName="parsed_experience_years" class="profile__input" placeholder="e.g. 5" min="0" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Highest Qualification</label>
+              <input type="text" formControlName="parsed_qualification" class="profile__input" placeholder="e.g. MBA, B.Tech" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Institute</label>
+              <input type="text" formControlName="parsed_institute" class="profile__input" placeholder="Institute name" />
+            </div>
+
+            <div class="profile__field profile__field--full">
+              <label class="profile__label">Certifications <span class="profile__optional">(comma-separated)</span></label>
+              <input
+                type="text"
+                class="profile__input"
+                [value]="getCertificationsDisplay()"
+                (change)="updateCertifications($event)"
+                placeholder="e.g. CSM, PMP, AWS Solutions Architect" />
+            </div>
+          </div>
+
+          <div class="profile__form-actions">
+            <button
+              type="submit"
+              class="profile__btn profile__btn--primary"
+              [disabled]="isSaving()">
+              @if (isSaving()) {
+                <span class="profile__spinner--sm"></span> Saving...
+              } @else {
+                Save Changes
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Section 2: CV Re-upload + Re-parse -->
+      <div class="profile__section">
+        <h2 class="profile__section-title">CV & Career Focus</h2>
+        <p class="profile__section-desc">
+          Update your career focus details below. To replace your CV and re-extract profile data, upload a new file and click Re-parse CV.
+        </p>
+
+        <form [formGroup]="cvForm" class="profile__form">
+          <div class="profile__form-grid">
+            <div class="profile__field">
+              <label class="profile__label">Focus Area</label>
+              <select formControlName="focus_area" class="profile__input">
+                <option value="" disabled>Select focus area</option>
+                @for (area of focusAreas(); track area.code) {
+                  <option [value]="area.name">{{ area.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Target Role</label>
+              <input type="text" formControlName="target_role" class="profile__input" placeholder="e.g. Scrum Master" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">Location</label>
+              <input type="text" formControlName="location" class="profile__input" placeholder="e.g. India, USA" />
+            </div>
+
+            <div class="profile__field">
+              <label class="profile__label">LinkedIn URL</label>
+              <input type="url" formControlName="linkedin_url" class="profile__input" placeholder="https://linkedin.com/in/..." />
+            </div>
+
+            <div class="profile__field profile__field--full">
+              <label class="profile__label">Upload New CV</label>
+              <div class="profile__file-upload">
+                <label class="profile__file-btn">
+                  <span>Choose CV File</span>
+                  <input type="file" accept=".pdf,.doc,.docx" (change)="onCvSelected($event)" hidden />
+                </label>
+                @if (selectedCvName()) {
+                  <span class="profile__file-name">{{ selectedCvName() }}</span>
+                } @else {
+                  <span class="profile__file-hint">PDF, DOC, or DOCX (max 5MB)</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="profile__form-actions">
+            <button
+              type="button"
+              class="profile__btn profile__btn--primary"
+              (click)="saveCvSection()"
+              [disabled]="isSaving() || (!cvFormDirty() && !selectedCvSignal())">
+              @if (isSaving()) {
+                <span class="profile__spinner--sm"></span> Saving...
+              } @else {
+                Save Changes
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Section 3: Evaluation Actions -->
+      <div class="profile__section profile__section--actions">
+        <h2 class="profile__section-title">Evaluation</h2>
+
+        @if (canAnalyze()) {
+          <p class="profile__section-desc">
+            @if (evaluationStatus()?.has_evaluation) {
+              Run a new AI-powered career evaluation. This will use 1 credit.
+            } @else if (profile()?.status !== 'confirmed') {
+              Confirm your profile and run AI-powered career evaluation.
+            } @else {
+              Run AI-powered career evaluation. This will use 1 credit.
+            }
+          </p>
+
+          @if (canViewAnalysis() && evaluationStatus()?.summary; as summary) {
+            <p class="profile__section-desc">
+              Latest scores &mdash;
+              RRI: <strong>{{ summary.rri }}</strong> |
+              ATS: <strong>{{ summary.ats_score }}</strong> |
+              AI Fluency: <strong>{{ summary.ai_index }}</strong> |
+              Market Fit: <strong>{{ summary.market_fit }}</strong>
+            </p>
+          }
+
+          <div class="profile__form-actions profile__form-actions--row">
+            <button
+              type="button"
+              class="profile__btn profile__btn--primary profile__btn--lg"
+              (click)="analyze()"
+              [disabled]="isAnalyzing()">
+              @if (isAnalyzing()) {
+                <span class="profile__spinner--sm"></span> Starting Analysis...
+              } @else if (evaluationStatus()?.has_evaluation) {
+                Re-Analyze
+              } @else {
+                Analyze
+              }
+            </button>
+
+            @if (canViewAnalysis()) {
+              <button
+                type="button"
+                class="profile__btn profile__btn--outline"
+                (click)="viewAnalysis()">
+                View Analysis
+              </button>
+              <button
+                type="button"
+                class="profile__btn profile__btn--outline"
+                (click)="downloadPdf()"
+                [disabled]="isDownloadingPdf()">
+                @if (isDownloadingPdf()) {
+                  <span class="profile__spinner--sm"></span> Downloading...
+                } @else {
+                  Download PDF
+                }
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="profile__section-desc">
+            Complete and save your profile information to run an evaluation.
+          </p>
+        }
+
+        <!-- Career Risk Scanner -->
+        <div class="profile__form-actions profile__form-actions--row" style="margin-top: 1.5rem;">
+          <button
+            type="button"
+            class="profile__btn profile__btn--outline"
+            (click)="goToCareerRiskScanner()">
+            Career Risk Scanner
+          </button>
+        </div>
+
+        <!-- Career Narrative Builder -->
+        <div class="profile__form-actions profile__form-actions--row" style="margin-top: 0.75rem;">
+          <button
+            type="button"
+            class="profile__btn profile__btn--outline"
+            (click)="goToCareerNarrativeBuilder()">
+            Career Narrative Builder
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Profile Status -->
+      <div class="profile__status-bar">
+        <span class="profile__status-label">Profile Status:</span>
+        <span class="profile__status-badge" [class]="'profile__status-badge--' + profile()?.status">
+          {{ profile()?.status }}
+        </span>
+        <button class="profile__btn profile__btn--ghost" (click)="goToDashboard()">
+          Back to Dashboard
+        </button>
+      </div>
+    </div>
+  }
+</div>

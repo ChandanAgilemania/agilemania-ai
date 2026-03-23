@@ -1,0 +1,189 @@
+<div class="cnb">
+
+  <!-- ===== TOP SECTION — Hero Card: Your Market Position ===== -->
+  <div class="cnb-hero">
+    <div class="cnb-hero__header">
+      <span class="cnb-hero__icon">&#127793;</span>
+      <h2 class="cnb-hero__title">Your Market Position</h2>
+    </div>
+    <p class="cnb-hero__intro">You are currently positioned as:</p>
+    <span class="cnb-hero__badge" [class]="levelBadgeClass">
+      {{ narrative.market_position.level }}
+    </span>
+    <p class="cnb-hero__summary">{{ narrative.market_position.summary }}</p>
+
+    <div class="cnb-hero__columns">
+      <div class="cnb-hero__col">
+        <h4 class="cnb-hero__col-title cnb-hero__col-title--strong">Strong in:</h4>
+        @for (s of narrative.market_position.top_strengths; track $index) {
+          <div class="cnb-hero__item cnb-hero__item--strong">
+            <span class="cnb-hero__check">&#10004;</span> {{ s }}
+          </div>
+        }
+      </div>
+      <div class="cnb-hero__col">
+        <h4 class="cnb-hero__col-title cnb-hero__col-title--improve">Needs improvement:</h4>
+        @for (g of narrative.market_position.top_gaps; track $index) {
+          <div class="cnb-hero__item cnb-hero__item--improve">
+            <span class="cnb-hero__warn">&#9888;</span> {{ g }}
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 1 — Your Story ===== -->
+  <div class="cnb-section">
+    <h3 class="cnb-section__title">
+      <span class="cnb-section__icon">&#129517;</span> Your Story
+    </h3>
+
+    <!-- Career Identity -->
+    <div class="cnb-card">
+      <h4 class="cnb-card__title">Career Identity</h4>
+      <p class="cnb-card__text">{{ narrative.career_identity }}</p>
+    </div>
+
+    <!-- Elevator Pitch -->
+    <div class="cnb-card">
+      <div class="cnb-card__header">
+        <h4 class="cnb-card__title">Elevator Pitch</h4>
+        <button class="cnb-copy-btn" (click)="copyToClipboard(narrative.elevator_pitch, 'pitch')">
+          @if (copySuccess() === 'pitch') {
+            &#10004; Copied
+          } @else {
+            &#128203; Copy
+          }
+        </button>
+      </div>
+      <p class="cnb-card__text">{{ narrative.elevator_pitch }}</p>
+    </div>
+
+    <!-- Career Story -->
+    <div class="cnb-card">
+      <h4 class="cnb-card__title">Career Story</h4>
+      <p class="cnb-card__text">{{ narrative.career_story }}</p>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2 — What Makes You Strong ===== -->
+  @if (narrative.strength_narrative.length) {
+    <div class="cnb-section">
+      <h3 class="cnb-section__title">
+        <span class="cnb-section__icon">&#128170;</span> What Makes You Strong
+      </h3>
+      <div class="cnb-cards-grid">
+        @for (strength of narrative.strength_narrative; track $index) {
+          <div class="cnb-strength-card">
+            <div class="cnb-strength-card__accent"></div>
+            <p class="cnb-strength-card__text">{{ strength }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ===== SECTION 3 — What You're Strengthening ===== -->
+  @if (narrative.gap_narrative.length) {
+    <div class="cnb-section">
+      <h3 class="cnb-section__title">
+        <span class="cnb-section__icon">&#128260;</span> What You're Strengthening
+      </h3>
+      <div class="cnb-cards-grid">
+        @for (gap of narrative.gap_narrative; track $index) {
+          <div class="cnb-growth-card">
+            <div class="cnb-growth-card__accent"></div>
+            <p class="cnb-growth-card__text">{{ gap }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ===== SECTION 4 — Your Differentiation ===== -->
+  @if (narrative.differentiation) {
+    <div class="cnb-section">
+      <h3 class="cnb-section__title">
+        <span class="cnb-section__icon">&#128640;</span> Your Differentiation
+      </h3>
+      <div class="cnb-highlight-card">
+        <h4 class="cnb-highlight-card__title">Why you stand out</h4>
+        <p class="cnb-highlight-card__text">{{ narrative.differentiation }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- ===== SECTION 5 — Interview Ready ===== -->
+  <div class="cnb-section">
+    <h3 class="cnb-section__title">
+      <span class="cnb-section__icon">&#127908;</span> Interview Ready
+    </h3>
+
+    <div class="cnb-tabs">
+      <button class="cnb-tabs__btn"
+        [class.cnb-tabs__btn--active]="activeInterviewTab() === 'tell_me'"
+        (click)="setInterviewTab('tell_me')">
+        Tell me about yourself
+      </button>
+      <button class="cnb-tabs__btn"
+        [class.cnb-tabs__btn--active]="activeInterviewTab() === 'why_hire'"
+        (click)="setInterviewTab('why_hire')">
+        Why hire you
+      </button>
+      <button class="cnb-tabs__btn"
+        [class.cnb-tabs__btn--active]="activeInterviewTab() === 'strength'"
+        (click)="setInterviewTab('strength')">
+        Strength
+      </button>
+    </div>
+
+    <div class="cnb-card">
+      <div class="cnb-card__header">
+        <h4 class="cnb-card__title">{{ activeInterviewTab() === 'tell_me' ? 'Tell me about yourself' : activeInterviewTab() === 'why_hire' ? 'Why should we hire you?' : 'What are your strengths?' }}</h4>
+        <button class="cnb-copy-btn" (click)="copyToClipboard(getInterviewText(), 'interview')">
+          @if (copySuccess() === 'interview') {
+            &#10004; Copied
+          } @else {
+            &#128203; Copy
+          }
+        </button>
+      </div>
+      <p class="cnb-card__text">{{ getInterviewText() }}</p>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 6 — Build Your Personal Brand ===== -->
+  <div class="cnb-section">
+    <h3 class="cnb-section__title">
+      <span class="cnb-section__icon">&#128226;</span> Build Your Personal Brand
+    </h3>
+
+    <!-- Themes -->
+    @if (narrative.personal_brand_themes.length) {
+      <h4 class="cnb-section__subtitle">Themes</h4>
+      <div class="cnb-chips">
+        @for (theme of narrative.personal_brand_themes; track $index) {
+          <span class="cnb-chip">{{ theme }}</span>
+        }
+      </div>
+    }
+
+    <!-- Content Ideas -->
+    @if (narrative.content_angles.length) {
+      <h4 class="cnb-section__subtitle cnb-section__subtitle--spaced">Content Ideas</h4>
+      <div class="cnb-cards-grid">
+        @for (idea of narrative.content_angles; track idea.title) {
+          <div class="cnb-card">
+            <h4 class="cnb-card__title">{{ idea.title }}</h4>
+            <ul class="cnb-card__list">
+              @for (point of idea.outline; track $index) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+</div>

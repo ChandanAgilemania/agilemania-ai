@@ -1,0 +1,146 @@
+<header class="header">
+  <div class="header__container">
+    <!-- Logo -->
+    <a routerLink="/" class="header__logo" (click)="closeMobileMenu()">
+      <svg class="header__logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 32L4 28" stroke="#667eea" stroke-width="3" stroke-linecap="round"/>
+        <path d="M12 36L8 32" stroke="#f6ad55" stroke-width="3" stroke-linecap="round"/>
+        <path d="M8 32L12 28" stroke="#48bb78" stroke-width="3" stroke-linecap="round"/>
+        <path d="M20 8L20 32" stroke="#667eea" stroke-width="3" stroke-linecap="round"/>
+        <path d="M20 8L28 16" stroke="#764ba2" stroke-width="3" stroke-linecap="round"/>
+        <path d="M20 8L12 16" stroke="#667eea" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="32" cy="12" r="3" fill="#f6ad55"/>
+      </svg>
+      <div class="header__logo-text">
+        <span class="header__logo-title">Agilemania</span>
+        <span class="header__logo-subtitle">AI Career Companion</span>
+      </div>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="header__nav">
+      <a href="javascript:void(0)" class="header__nav-link">Courses</a>
+      <a href="javascript:void(0)" class="header__nav-link">Resources</a>
+      <a href="javascript:void(0)" class="header__nav-link">Tutorials</a>
+    </nav>
+
+    <!-- Desktop Actions -->
+    <div class="header__actions">
+      @if (authService.isAuthenticated()) {
+        <span class="header__credits-badge">{{ authService.userCredits() }} credits</span>
+
+        <div class="header__user-menu">
+          <button class="header__avatar-trigger" (click)="toggleDropdown()" aria-label="User menu">
+            @if (authService.userAvatar()) {
+              <img
+                class="header__avatar"
+                [src]="authService.userAvatar()"
+                [alt]="authService.currentUser()?.name"
+                referrerpolicy="no-referrer" />
+            } @else {
+              <span class="header__avatar-placeholder">{{ authService.currentUser()?.name?.charAt(0)?.toUpperCase() }}</span>
+            }
+            <svg class="header__dropdown-arrow" [class.header__dropdown-arrow--open]="dropdownOpen()" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M3 5L6 8L9 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          @if (dropdownOpen()) {
+            <div class="header__dropdown">
+              <div class="header__dropdown-header">
+                <span class="header__dropdown-name">{{ authService.currentUser()?.name }}</span>
+                <span class="header__dropdown-email">{{ authService.currentUser()?.email }}</span>
+                <span class="header__dropdown-role">{{ getRoleLabel(authService.currentUser()?.role) }}</span>
+              </div>
+              <div class="header__dropdown-divider"></div>
+              <a routerLink="/dashboard" class="header__dropdown-item" (click)="closeDropdown()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                Dashboard
+              </a>
+              <a routerLink="/profile" class="header__dropdown-item" (click)="closeDropdown()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                Profile
+              </a>
+              @if (authService.isAdmin()) {
+                <a routerLink="/admin" class="header__dropdown-item header__dropdown-item--admin" (click)="closeDropdown()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                  Admin Panel
+                </a>
+              }
+              <div class="header__dropdown-divider"></div>
+              <button class="header__dropdown-item header__dropdown-item--logout" (click)="logout()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                Logout
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/login" class="header__sign-in">Sign In</a>
+      }
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button
+      class="header__mobile-toggle"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-label="Toggle navigation menu">
+      <span class="header__hamburger" [class.header__hamburger--open]="mobileMenuOpen()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Mobile Menu -->
+  @if (mobileMenuOpen()) {
+    <div class="header__mobile-menu">
+      <nav class="header__mobile-nav">
+        <a href="javascript:void(0)" class="header__mobile-link" (click)="closeMobileMenu()">Courses</a>
+        <a href="javascript:void(0)" class="header__mobile-link" (click)="closeMobileMenu()">Resources</a>
+        <a href="javascript:void(0)" class="header__mobile-link" (click)="closeMobileMenu()">Tutorials</a>
+
+        @if (authService.isAuthenticated()) {
+          <div class="header__mobile-user">
+            @if (authService.userAvatar()) {
+              <img
+                class="header__avatar"
+                [src]="authService.userAvatar()"
+                [alt]="authService.currentUser()?.name"
+                referrerpolicy="no-referrer" />
+            } @else {
+              <span class="header__avatar-placeholder">{{ authService.currentUser()?.name?.charAt(0)?.toUpperCase() }}</span>
+            }
+            <span class="header__mobile-user-name">{{ authService.currentUser()?.name }}</span>
+            <span class="header__mobile-credits">{{ authService.userCredits() }} credits</span>
+          </div>
+          <a routerLink="/dashboard" class="header__mobile-link" (click)="closeMobileMenu()">Dashboard</a>
+          <a routerLink="/profile" class="header__mobile-link" (click)="closeMobileMenu()">Profile</a>
+          @if (authService.isAdmin()) {
+            <a routerLink="/admin" class="header__mobile-link" (click)="closeMobileMenu()">Admin Panel</a>
+          }
+          <button class="header__mobile-link header__mobile-link--logout" (click)="logout()">Logout</button>
+        } @else {
+          <a routerLink="/login" class="header__mobile-link header__mobile-link--cta" (click)="closeMobileMenu()">Sign In</a>
+        }
+      </nav>
+    </div>
+  }
+</header>

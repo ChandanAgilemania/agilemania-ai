@@ -1,0 +1,204 @@
+<section class="onboarding">
+  <div class="onboarding__container">
+
+    <!-- Top Bar: Step indicator -->
+    <div class="onboarding__top">
+      <span class="onboarding__step-label">Step 2 of 2</span>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="onboarding__progress">
+      <div class="onboarding__progress-bar" style="width: 100%"></div>
+    </div>
+
+    <!-- Heading -->
+    <div class="onboarding__header">
+      <h1 class="onboarding__title">
+        Review Your <span class="onboarding__title-accent">Parsed Profile</span>
+      </h1>
+      <p class="onboarding__subtitle">We extracted the following details from your CV. Review and edit if needed.</p>
+    </div>
+
+    <!-- Error message -->
+    @if (errorMessage()) {
+      <div class="onboarding__alert">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Loading state -->
+    @if (isLoading()) {
+      <div class="onboarding__loading">
+        <div class="onboarding__spinner-large"></div>
+        <p>Loading your parsed profile...</p>
+      </div>
+    } @else {
+      <form [formGroup]="confirmForm" (ngSubmit)="onSubmit()">
+
+        <!-- Card 1: Personal Information -->
+        <div class="onboarding__card">
+          <div class="onboarding__card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="1.5" width="20" height="20">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <div>
+              <h2 class="onboarding__card-title">Personal Information</h2>
+              <p class="onboarding__card-subtitle">Basic details extracted from your CV</p>
+            </div>
+          </div>
+
+          <div class="onboarding__field-row">
+            <div class="onboarding__field onboarding__field--half">
+              <label class="onboarding__label" for="parsed_name">Full Name</label>
+              <input
+                type="text"
+                id="parsed_name"
+                formControlName="parsed_name"
+                class="onboarding__input"
+                placeholder="Your full name" />
+            </div>
+            <div class="onboarding__field onboarding__field--half">
+              <label class="onboarding__label" for="parsed_age">Age <span class="onboarding__optional">(Optional)</span></label>
+              <input
+                type="text"
+                id="parsed_age"
+                formControlName="parsed_age"
+                class="onboarding__input"
+                placeholder="Your age" />
+            </div>
+          </div>
+
+          <div class="onboarding__field-row">
+            <div class="onboarding__field onboarding__field--half">
+              <label class="onboarding__label">Phone</label>
+              <app-intl-phone-input
+                #phoneInputRef
+                formControlName="parsed_phone"
+                [initialCountry]="'in'"
+                (countryChange)="onCountryChange($event)"
+                placeholder="Phone number">
+              </app-intl-phone-input>
+            </div>
+            <div class="onboarding__field onboarding__field--half">
+              <label class="onboarding__label" for="parsed_email">Email</label>
+              <input
+                type="email"
+                id="parsed_email"
+                formControlName="parsed_email"
+                class="onboarding__input"
+                placeholder="Email address" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Professional Details -->
+        <div class="onboarding__card">
+          <div class="onboarding__card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="1.5" width="20" height="20">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+              <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
+            </svg>
+            <div>
+              <h2 class="onboarding__card-title">Professional Details</h2>
+              <p class="onboarding__card-subtitle">Your career experience and current role</p>
+            </div>
+          </div>
+
+          <div class="onboarding__field-row">
+            <div class="onboarding__field onboarding__field--half">
+              <label class="onboarding__label" for="parsed_job_title">Current Job Title</label>
+              <input
+                type="text"
+                id="parsed_job_title"
+                formControlName="parsed_job_title"
+                class="onboarding__input"
+                placeholder="e.g., Product Manager" />
+            </div>
+            <div class="onboarding__field onboarding__field--half">
+              <label class="onboarding__label" for="parsed_experience_years">Years of Experience</label>
+              <input
+                type="number"
+                id="parsed_experience_years"
+                formControlName="parsed_experience_years"
+                class="onboarding__input"
+                placeholder="e.g., 5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Education & Certifications -->
+        <div class="onboarding__card">
+          <div class="onboarding__card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="1.5" width="20" height="20">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/>
+            </svg>
+            <div>
+              <h2 class="onboarding__card-title">Education & Certifications</h2>
+              <p class="onboarding__card-subtitle">Your academic background and professional certifications</p>
+            </div>
+          </div>
+
+          <div class="onboarding__field">
+            <label class="onboarding__label" for="parsed_qualification">Highest Qualification</label>
+            <input
+              type="text"
+              id="parsed_qualification"
+              formControlName="parsed_qualification"
+              class="onboarding__input"
+              placeholder="e.g., MBA, B.Tech" />
+          </div>
+
+          <div class="onboarding__field">
+            <label class="onboarding__label" for="parsed_institute">Institute Name</label>
+            <input
+              type="text"
+              id="parsed_institute"
+              formControlName="parsed_institute"
+              class="onboarding__input"
+              placeholder="e.g., IIM Bangalore" />
+          </div>
+
+          <div class="onboarding__field">
+            <label class="onboarding__label" for="parsed_certifications">Certifications</label>
+            <input
+              type="text"
+              id="parsed_certifications"
+              formControlName="parsed_certifications"
+              class="onboarding__input"
+              placeholder="e.g., PMP, CSM, CSPO (comma-separated)" />
+            <span class="onboarding__hint">Separate multiple certifications with commas</span>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="onboarding__actions">
+          <button type="button" class="onboarding__back" (click)="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Back
+          </button>
+
+          <button
+            type="submit"
+            class="onboarding__submit"
+            [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span class="onboarding__spinner"></span>
+              Saving...
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              Confirm & Save
+            }
+          </button>
+        </div>
+
+      </form>
+    }
+  </div>
+</section>

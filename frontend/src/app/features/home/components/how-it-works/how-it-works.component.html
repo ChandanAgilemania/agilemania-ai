@@ -1,0 +1,22 @@
+<section class="how-it-works">
+  <div class="how-it-works__container">
+    <!-- Section Header -->
+    <div class="how-it-works__header">
+      <span class="how-it-works__badge">How It Works</span>
+      <h2 class="how-it-works__title">
+        Your career journey in <span class="how-it-works__title-accent">3 simple steps</span>
+      </h2>
+    </div>
+
+    <!-- Steps -->
+    <div class="how-it-works__steps">
+      @for (step of steps; track step.number) {
+        <div class="how-it-works__step">
+          <div class="how-it-works__step-number">{{ step.number }}</div>
+          <h3 class="how-it-works__step-title">{{ step.title }}</h3>
+          <p class="how-it-works__step-description">{{ step.description }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>

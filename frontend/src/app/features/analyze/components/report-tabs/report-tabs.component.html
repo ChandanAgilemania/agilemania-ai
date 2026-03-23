@@ -1,0 +1,40 @@
+<!-- Top-level Tab Switcher -->
+<div class="tabs">
+  <button
+    class="tabs__btn"
+    [class.tabs__btn--active]="activeTab() === 'cv'"
+    (click)="setTab('cv')">
+    CV Optimization
+  </button>
+  <button
+    class="tabs__btn"
+    [class.tabs__btn--active]="activeTab() === 'linkedin'"
+    (click)="setTab('linkedin')">
+    LinkedIn Optimization
+  </button>
+</div>
+
+@if (activeTab() === 'cv') {
+  <app-report-renderer
+    [report]="cvOptReport"
+    type="CV"
+    [userCredits]="userCredits"
+    [isFreeUser]="isFreeUser"
+    [generatedCvText]="generatedCvText"
+    [isGeneratingCv]="isGeneratingCv"
+    [cvGenerationError]="cvGenerationError"
+    [learningGoals]="learningGoals"
+    (download)="onDownload($event)"
+    (downloadDocx)="onDownloadDocx($event)"
+    (generatePremiumCv)="onGeneratePremiumCv()" />
+}
+
+@if (activeTab() === 'linkedin') {
+  <app-report-renderer
+    [report]="linkedinOptReport"
+    type="LINKEDIN"
+    [userCredits]="userCredits"
+    [isFreeUser]="isFreeUser"
+    [learningGoals]="learningGoals"
+    (download)="onDownload($event)" />
+}

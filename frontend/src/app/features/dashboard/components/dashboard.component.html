@@ -1,0 +1,152 @@
+<div class="dashboard-container">
+  <main class="dashboard-main">
+    <div class="welcome-section">
+      <h2>Welcome back, {{ user?.name || 'User' }}!</h2>
+      <p>You have successfully logged in to your dashboard.</p>
+    </div>
+
+    <div class="info-cards">
+      <!-- Credits Card -->
+      <div class="info-card">
+        <div class="card-icon card-icon--credits">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
+            <path d="M12 18V6"></path>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Credits</h3>
+          <div class="credits-display">
+            <span class="credits-count">{{ user?.credits ?? 0 }}</span>
+            <span class="credits-label">available credits</span>
+          </div>
+          <p class="credits-note">
+            Tier: <span class="role-badge role-badge--inline" [class]="getRoleBadgeClass()">{{ getRoleLabel() }}</span>
+          </p>
+          <button class="btn-secondary" (click)="toggleTransactions()">
+            {{ showTransactions() ? 'Hide' : 'View' }} Transaction History
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Card -->
+      <div class="info-card">
+        <div class="card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Profile Information</h3>
+          <p><strong>Name:</strong> {{ user?.name }}</p>
+          <p><strong>Email:</strong> {{ user?.email }}</p>
+          <p>
+            <strong>Role:</strong>
+            <span class="role-badge role-badge--inline" [class]="getRoleBadgeClass()">{{ getRoleLabel() }}</span>
+          </p>
+          @if (user?.provider) {
+            <p><strong>Signed in via:</strong> {{ user!.provider! | titlecase }}</p>
+          }
+          <p><strong>Member since:</strong> {{ user?.created_at | date:'mediumDate' }}</p>
+          <a routerLink="/profile" class="btn-secondary" style="margin-top: 0.75rem; display: inline-block; text-decoration: none;">View Full Profile</a>
+        </div>
+      </div>
+
+      <!-- Security Card -->
+      <div class="info-card">
+        <div class="card-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Security Options</h3>
+          <p>Manage your session security</p>
+          <button class="btn-secondary" (click)="logoutAll()" [disabled]="isLoading">
+            Logout from all devices
+          </button>
+        </div>
+      </div>
+
+      <!-- Upgrade to Pro Card (shown only for free users) -->
+      @if (authService.isFree()) {
+        <div class="info-card info-card--upgrade">
+          <div class="card-icon card-icon--upgrade">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6-6 6 6"/>
+              <path d="M12 3v14"/>
+              <path d="M5 21h14"/>
+            </svg>
+          </div>
+          <div class="card-content">
+            <h3>Upgrade to Pro</h3>
+            <div class="upgrade-price">
+              <span class="upgrade-price__amount">&#8377;990</span>
+              <span class="upgrade-price__period">/month</span>
+            </div>
+            <ul class="feature-list">
+              <li>+20 credits added instantly</li>
+              <li>Unlock all report tabs</li>
+              <li>Full CV & LinkedIn optimization</li>
+            </ul>
+            <button
+              class="btn-upgrade"
+              (click)="upgradeToPro()"
+              [disabled]="isUpgrading()">
+              {{ isUpgrading() ? 'Processing...' : 'Upgrade Now' }}
+            </button>
+            @if (paymentError()) {
+              <p class="payment-error">{{ paymentError() }}</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Transaction History (full-width, shown below cards) -->
+    @if (showTransactions()) {
+      <div class="transaction-section">
+        <h3 class="transaction-section__title">Credit Transaction History</h3>
+        @if (!transactionsLoaded()) {
+          <p class="transaction-section__loading">Loading transactions...</p>
+        } @else if (transactions().length === 0) {
+          <p class="transaction-section__empty">No transactions yet.</p>
+        } @else {
+          <div class="transaction-section__table-wrap">
+            <table class="transaction-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Balance</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tx of transactions(); track tx.id) {
+                  <tr>
+                    <td>{{ tx.created_at | date:'short' }}</td>
+                    <td>
+                      <span class="tx-type-badge" [class]="getTransactionTypeClass(tx.type)">
+                        {{ tx.type | titlecase }}
+                      </span>
+                    </td>
+                    <td [class]="tx.amount >= 0 ? 'tx-positive' : 'tx-negative'">
+                      {{ tx.amount >= 0 ? '+' : '' }}{{ tx.amount }}
+                    </td>
+                    <td>{{ tx.balance_after }}</td>
+                    <td>{{ tx.description || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

@@ -1,0 +1,54 @@
+<!-- Checking / Evaluating State -->
+@if (state() === 'checking' || state() === 'evaluating') {
+  <app-evaluation-loading />
+}
+
+<!-- Loading Reports State -->
+@if (state() === 'loading-reports') {
+  <div class="analyze__loading">
+    <div class="analyze__spinner"></div>
+    <p class="analyze__loading-text">Loading your reports...</p>
+  </div>
+}
+
+<!-- Error State -->
+@if (state() === 'error') {
+  <div class="analyze">
+    <div class="analyze__alert">
+      <p>{{ error() }}</p>
+      <div class="analyze__alert-actions">
+        <button class="analyze__btn analyze__btn--primary" (click)="runEvaluation()">
+          Try Again
+        </button>
+        <button class="analyze__btn analyze__btn--secondary" (click)="goToProfile()">
+          Back to Profile
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Results State -->
+@if (state() === 'results') {
+  <div class="analyze">
+    <header class="analyze__header">
+      <h1 class="analyze__title">Your Analysis Results</h1>
+      <p class="analyze__subtitle">
+        Review your CV optimization and LinkedIn improvement recommendations below.
+      </p>
+    </header>
+
+    <app-report-tabs
+      [cvOptReport]="cvOptReport()"
+      [linkedinOptReport]="linkedinOptReport()"
+      [userCredits]="userCredits()"
+      [isFreeUser]="isFreeUser()"
+      [generatedCvText]="generatedCvText()"
+      [isGeneratingCv]="isGeneratingCv()"
+      [cvGenerationError]="cvGenerationError()"
+      [learningGoals]="learningGoals()"
+      (download)="downloadReport($event)"
+      (downloadDocx)="downloadReportDocx($event)"
+      (generatePremiumCv)="onGeneratePremiumCv()" />
+  </div>
+}

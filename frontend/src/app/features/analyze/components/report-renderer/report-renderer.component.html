@@ -1,0 +1,821 @@
+<!-- Version mismatch warning -->
+@if (!isVersionSupported) {
+  <div class="renderer__warning">
+    <p>This report was generated with a different version ({{ report?.version }}). Some sections may not display correctly.</p>
+  </div>
+}
+
+<!-- ===== Score Header ===== -->
+@if (type === 'CV' && beforeScores.ats_alignment_0_100 !== undefined) {
+  <div class="score-header">
+    @if (hasBeforeAfter) {
+      <div class="score-header__comparison">
+        <div class="score-header__block">
+          <span class="score-header__label">Before</span>
+          <span class="score-header__value" [class]="getScoreClass(beforeScore)">{{ beforeScore | number:'1.0-0' }}%</span>
+        </div>
+        <div class="score-header__block">
+          <span class="score-header__label">After</span>
+          <span class="score-header__value" [class]="getScoreClass(afterScore)">{{ afterScore | number:'1.0-0' }}%</span>
+        </div>
+        <div class="score-header__delta-wrap">
+          <span class="score-header__delta score-header__delta--positive">+{{ scoreDelta }} points</span>
+        </div>
+      </div>
+    } @else {
+      <div class="score-grid">
+        <div class="score-card" [class]="getScoreClass(beforeScores.ats_alignment_0_100!)">
+          <div class="score-card__value">{{ beforeScores.ats_alignment_0_100 | number:'1.0-0' }}%</div>
+          <div class="score-card__label">ATS Alignment</div>
+          <div class="score-card__bar">
+            <div class="score-card__bar-fill" [style.width.%]="beforeScores.ats_alignment_0_100!"></div>
+          </div>
+        </div>
+        <div class="score-card" [class]="getScoreClass(beforeScores.capability_alignment_0_100 ?? 0)">
+          <div class="score-card__value">{{ beforeScores.capability_alignment_0_100 | number:'1.0-0' }}%</div>
+          <div class="score-card__label">Capability Alignment</div>
+          <div class="score-card__bar">
+            <div class="score-card__bar-fill" [style.width.%]="beforeScores.capability_alignment_0_100 ?? 0"></div>
+          </div>
+        </div>
+        <div class="score-card" [class]="getScoreClass(beforeScores.role_readiness_index_0_100 ?? 0)">
+          <div class="score-card__value">{{ beforeScores.role_readiness_index_0_100 | number:'1.0-0' }}%</div>
+          <div class="score-card__label">Role Readiness Index</div>
+          <div class="score-card__bar">
+            <div class="score-card__bar-fill" [style.width.%]="beforeScores.role_readiness_index_0_100 ?? 0"></div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ATS Keywords Chips -->
+    @if (topAtsKeywords.length > 0) {
+      <div class="keyword-chips">
+        <h3 class="keyword-chips__title">Top ATS Keywords</h3>
+        <div class="keyword-chips__list">
+          @for (kw of topAtsKeywords; track kw.keyword) {
+            <span class="keyword-chip keyword-chip--{{ kw.priority | lowercase }}">{{ kw.keyword }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
+
+@if (type === 'LINKEDIN' && hasLinkedinScores) {
+  <div class="score-header">
+    <div class="score-header__comparison">
+      <div class="score-header__block">
+        <span class="score-header__label">Before</span>
+        <span class="score-header__value" [class]="getScoreClass(linkedinBeforeScore)">{{ linkedinBeforeScore | number:'1.0-0' }}%</span>
+      </div>
+      <div class="score-header__block">
+        <span class="score-header__label">After</span>
+        <span class="score-header__value" [class]="getScoreClass(linkedinAfterScore)">{{ linkedinAfterScore | number:'1.0-0' }}%</span>
+      </div>
+      <div class="score-header__delta-wrap">
+        <span class="score-header__delta score-header__delta--positive">+{{ linkedinScoreDelta }} points</span>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== Sub-tab Navigation ===== -->
+<div class="sub-tabs">
+  @for (tab of tabs; track tab.key) {
+    <button
+      class="sub-tabs__btn"
+      [class.sub-tabs__btn--active]="activeSubTab() === tab.key"
+      [class.sub-tabs__btn--locked]="isTabLocked(tab.key)"
+      (click)="setSubTab(tab.key)">
+      @if (isTabLocked(tab.key)) {
+        <span class="sub-tabs__lock-icon">&#128274;</span>
+      }
+      {{ tab.label }}
+    </button>
+  }
+</div>
+
+<!-- ===== Sub-tab Content ===== -->
+<div class="sub-tab-content">
+
+  <!-- Locked tab overlay for free users -->
+  @if (isTabLocked(activeSubTab())) {
+    <div class="locked-overlay">
+      <div class="locked-overlay__icon">&#128274;</div>
+      <h3 class="locked-overlay__title">Pro Feature</h3>
+      <p class="locked-overlay__desc">Upgrade to Pro to unlock all report tabs and get the full optimization experience.</p>
+      <div class="locked-overlay__price">
+        <span class="locked-overlay__amount">&#8377;990</span>
+        <span class="locked-overlay__period">/month</span>
+      </div>
+      <a routerLink="/dashboard" class="locked-overlay__btn">Upgrade to Pro</a>
+    </div>
+  }
+
+  <!-- ==================== CV SUB-TABS ==================== -->
+  @if (type === 'CV' && !isTabLocked(activeSubTab())) {
+    @switch (activeSubTab()) {
+
+      <!-- Gap Analysis -->
+      @case ('gap_analysis') {
+        @if (gapTable.length > 0) {
+          <section class="section">
+            <div class="section__table-wrap">
+              <table class="gap-table">
+                <thead>
+                  <tr>
+                    <th>Skill/Keyword</th>
+                    <th>Evidence Strength</th>
+                    <th>Expected Evidence</th>
+                    <th>Recommendation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (gap of gapTable; track gap.dimension_name) {
+                    <tr>
+                      <td class="gap-table__dim">{{ gap.dimension_name }}</td>
+                      <td>
+                        <span class="evidence-badge" [class]="getEvidenceClass(gap.evidence_level)">
+                          {{ evidenceLabel(gap.evidence_level) }}
+                        </span>
+                      </td>
+                      <td class="gap-table__expected">{{ gap.expected_evidence }}</td>
+                      <td class="gap-table__rec">{{ gap.short_term_fix || (gap.evidence_level === 'L4' ? 'Everything is OK.' : '') }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#128203;</div>
+            <p class="empty-state__text">No gap analysis data available.</p>
+          </div>
+        }
+      }
+
+      <!-- How to Improve -->
+      @case ('how_to_improve') {
+        @if (roadmap.short_term_0_2w?.length || roadmap.near_term_2_12w?.length || roadmap.long_term_3_12m?.length) {
+          <div class="roadmap">
+            @if (roadmap.short_term_0_2w?.length) {
+              <div class="roadmap__phase">
+                <h3 class="roadmap__phase-title roadmap__phase-title--short">Short Term (0-2 weeks)</h3>
+                <ul class="plan-checklist">
+                  @for (item of roadmap.short_term_0_2w; track $index) {
+                    <li class="plan-checklist__item">{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            @if (roadmap.near_term_2_12w?.length) {
+              <div class="roadmap__phase">
+                <h3 class="roadmap__phase-title roadmap__phase-title--near">Near Term (2-12 weeks)</h3>
+                <ul class="plan-checklist">
+                  @for (item of roadmap.near_term_2_12w; track $index) {
+                    <li class="plan-checklist__item">{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            @if (roadmap.long_term_3_12m?.length) {
+              <div class="roadmap__phase">
+                <h3 class="roadmap__phase-title roadmap__phase-title--long">Long Term (3-12 months)</h3>
+                <ul class="plan-checklist">
+                  @for (item of roadmap.long_term_3_12m; track $index) {
+                    <li class="plan-checklist__item">{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#128736;</div>
+            <p class="empty-state__text">No improvement roadmap available.</p>
+          </div>
+        }
+      }
+
+      <!-- Certifications -->
+      @case ('certifications') {
+        @if (certifications.length > 0) {
+          <section class="section">
+            <div class="section__table-wrap">
+              <table class="gap-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Suggested Certifications</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (cert of certifications; track cert.dimension) {
+                    <tr>
+                      <td class="gap-table__dim">{{ cert.dimension }}</td>
+                      <td>{{ cert.certification }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#127891;</div>
+            <p class="empty-state__text">No certification recommendations available.</p>
+          </div>
+        }
+      }
+
+      <!-- Sample CV -->
+      @case ('sample_cv') {
+        @if (cvPreviews.preview_a || cvPreviews.preview_b) {
+          <div class="previews-grid">
+            @if (cvPreviews.preview_a) {
+              <div class="text-preview">
+                <h3 class="text-preview__title">Conservative Version</h3>
+                <pre class="text-preview__text">{{ cvPreviews.preview_a }}</pre>
+              </div>
+            }
+            @if (cvPreviews.preview_b) {
+              <div class="text-preview">
+                <h3 class="text-preview__title">Strong Version</h3>
+                <pre class="text-preview__text">{{ cvPreviews.preview_b }}</pre>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#128196;</div>
+            <p class="empty-state__text">No CV previews available.</p>
+          </div>
+        }
+
+        <!-- Premium CV Generation -->
+        <div class="premium-cv-section">
+          <hr class="premium-cv-section__divider" />
+
+          @if (cvGenerationError) {
+            <div class="premium-cv-section__error">
+              <span class="premium-cv-section__error-icon">&#9888;</span>
+              {{ cvGenerationError }}
+            </div>
+          }
+
+          @if (isGeneratingCv) {
+            <div class="premium-cv-section__generating">
+              <div class="premium-cv-section__spinner"></div>
+              <p class="premium-cv-section__generating-text">Generating your Premium CV... This may take a minute.</p>
+            </div>
+          } @else if (!generatedCvText) {
+            <div class="premium-cv-section__cta">
+              <h3 class="premium-cv-section__title">Generate Premium CV</h3>
+              <p class="premium-cv-section__desc">
+                Create an ATS-optimised, recruiter-ready CV tailored to your target role using AI.
+              </p>
+              <button
+                class="premium-cv-section__btn"
+                [disabled]="isFreeUser"
+                (click)="generatePremiumCv.emit()">
+                Generate Premium CV
+              </button>
+              <p class="premium-cv-section__note">Costs 1 credit</p>
+              @if (isFreeUser) {
+                <p class="premium-cv-section__upgrade">
+                  <a routerLink="/dashboard">Upgrade to Pro</a> to generate premium CVs.
+                </p>
+              }
+            </div>
+          }
+
+          @if (generatedCvText) {
+            <div class="premium-cv-section__result">
+              <h3 class="premium-cv-section__title">Your Premium CV</h3>
+              <div class="text-preview">
+                <pre class="text-preview__text">{{ generatedCvText }}</pre>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Role Readiness Report (formerly Skill Gap Report) -->
+      @case ('skill_gap') {
+        <!-- Role Readiness Summary -->
+        @if (roleReadinessReport) {
+          <section class="section" style="margin-bottom: 1.25rem;">
+            <h3 class="section__subtitle">Role Readiness Summary</h3>
+            @if (roleReadinessReport.summary) {
+              <p class="role-readiness__summary">{{ roleReadinessReport.summary }}</p>
+            }
+            @if (roleReadinessReport.key_findings?.length) {
+              <h4 class="section__subtitle section__subtitle--spaced">Key Findings</h4>
+              <ul class="plan-checklist">
+                @for (finding of roleReadinessReport.key_findings; track $index) {
+                  <li class="plan-checklist__item">{{ finding }}</li>
+                }
+              </ul>
+            }
+          </section>
+        }
+
+        @if (gapTable.length > 0) {
+          <section class="section">
+            @if (hasBeforeAfter) {
+              <div class="score-summary">
+                <div class="score-summary__item">
+                  <span class="score-summary__label">Current Score</span>
+                  <span class="score-summary__value" [class]="getScoreClass(beforeScore)">{{ beforeScore | number:'1.0-0' }}%</span>
+                </div>
+                <div class="score-summary__arrow">&rarr;</div>
+                <div class="score-summary__item">
+                  <span class="score-summary__label">Projected Score</span>
+                  <span class="score-summary__value" [class]="getScoreClass(afterScore)">{{ afterScore | number:'1.0-0' }}%</span>
+                </div>
+              </div>
+            }
+
+            <h3 class="section__subtitle">Dimension Gap Overview</h3>
+            <div class="section__table-wrap">
+              <table class="gap-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Evidence Level</th>
+                    <th>What's Missing</th>
+                    <th>Near Term Plan</th>
+                    <th>Long Term</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (gap of gapTable; track gap.dimension_name) {
+                    <tr>
+                      <td class="gap-table__dim">{{ gap.dimension_name }}</td>
+                      <td>
+                        <span class="evidence-badge" [class]="getEvidenceClass(gap.evidence_level)">
+                          {{ evidenceLabel(gap.evidence_level) }}
+                        </span>
+                      </td>
+                      <td>{{ gap.whats_missing || gap.what_is_missing || (gap.evidence_level === 'L4' ? 'Everything is OK.' : '') }}</td>
+                      <td>{{ gap.near_term_plan || (gap.evidence_level === 'L4' ? 'Everything is OK.' : '') }}</td>
+                      <td>{{ gap.long_term_proof_builder || (gap.evidence_level === 'L4' ? 'Everything is OK.' : '') }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        } @else if (!roleReadinessReport) {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#128200;</div>
+            <p class="empty-state__text">No role readiness data available.</p>
+          </div>
+        }
+      }
+
+      <!-- Next Steps -->
+      @case ('confirm') {
+        @if (learningGoals?.has_data && learningGoals?.learning) {
+          <div class="next-steps">
+            <!-- Learning -->
+            <div class="next-steps__section">
+              <h3 class="next-steps__heading">&#128218; Learning</h3>
+              <div class="next-steps__grid">
+                <div class="next-steps__card next-steps__card--core">
+                  <h4 class="next-steps__card-title">Core</h4>
+                  <ul class="next-steps__list">
+                    @for (item of learningGoals?.learning?.core ?? []; track $index) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                </div>
+                <div class="next-steps__card next-steps__card--agile">
+                  <h4 class="next-steps__card-title">Agile</h4>
+                  <ul class="next-steps__list">
+                    @for (item of learningGoals?.learning?.agile ?? []; track $index) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                </div>
+                <div class="next-steps__card next-steps__card--ai">
+                  <h4 class="next-steps__card-title">AI</h4>
+                  <ul class="next-steps__list">
+                    @for (item of learningGoals?.learning?.ai ?? []; track $index) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <!-- Mentoring -->
+            <div class="next-steps__section">
+              <h3 class="next-steps__heading">&#129309; Mentoring</h3>
+              <div class="next-steps__text-card">
+                <p>{{ learningGoals?.mentoring }}</p>
+              </div>
+            </div>
+            <!-- Coaching -->
+            <div class="next-steps__section">
+              <h3 class="next-steps__heading">&#127919; Coaching</h3>
+              <div class="next-steps__text-card">
+                <p>{{ learningGoals?.coaching }}</p>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="confirm-section">
+            <div class="confirm-section__icon">&#128640;</div>
+            <h2 class="confirm-section__title">Next Steps</h2>
+            <p class="confirm-section__desc">No learning goals data available for your focus area.</p>
+          </div>
+        }
+      }
+    }
+  }
+
+  <!-- ==================== LINKEDIN SUB-TABS ==================== -->
+  @if (type === 'LINKEDIN' && !isTabLocked(activeSubTab())) {
+    @switch (activeSubTab()) {
+
+      <!-- Gaps -->
+      @case ('gaps') {
+        <section class="section">
+
+          <!-- LinkedIn Data Unavailable Banner -->
+          @if (needsLinkedinDataBanner) {
+            <div class="linkedin-banner">
+              <span class="linkedin-banner__icon">&#9432;</span>
+              <div class="linkedin-banner__content">
+                <strong class="linkedin-banner__title">LinkedIn data not available</strong>
+                <p class="linkedin-banner__text">
+                  We couldn't retrieve your LinkedIn profile data. Add your LinkedIn URL in your profile settings and re-run the evaluation for a full CV-to-LinkedIn gap analysis.
+                </p>
+              </div>
+            </div>
+          }
+
+          <!-- Gap Summary Narrative (always shown) -->
+          @if (gapNarrative) {
+            <div class="gap-narrative">
+              <p class="gap-narrative__text">{{ gapNarrative }}</p>
+            </div>
+          }
+
+          <!-- Detailed gap tables — only when LinkedIn data is available -->
+          @if (isLinkedinDataOk) {
+            <!-- Skills Missing on LinkedIn -->
+            @if (skillsMissingOnLinkedin.length > 0) {
+              <h3 class="section__subtitle">Skills Missing on LinkedIn</h3>
+              <div class="section__table-wrap">
+                <table class="gap-table">
+                  <thead>
+                    <tr>
+                      <th>Skill</th>
+                      <th>Found in CV</th>
+                      <th>Add to LinkedIn</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of skillsMissingOnLinkedin; track item.skill) {
+                      <tr>
+                        <td class="gap-table__dim">{{ item.skill }}</td>
+                        <td class="gap-table__expected">{{ item.found_in_cv }}</td>
+                        <td>
+                          <span class="section-badge" [class]="getSectionBadgeClass(item.add_to_section)">
+                            {{ item.add_to_section }}
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            <!-- Experience Details Missing on LinkedIn -->
+            @if (experienceGaps.length > 0) {
+              <h3 class="section__subtitle section__subtitle--spaced">Experience Details Missing on LinkedIn</h3>
+              @for (gap of experienceGaps; track gap.achievement) {
+                <div class="experience-gap-card">
+                  <p class="experience-gap-card__achievement">{{ gap.achievement }}</p>
+                  <p class="experience-gap-card__role">{{ gap.role_context }}</p>
+                  <p class="experience-gap-card__action">{{ gap.action_recommendation }}</p>
+                </div>
+              }
+            }
+
+            <!-- Keywords to Add for Recruiter Visibility -->
+            @if (recruiterKeywords.length > 0) {
+              <h3 class="section__subtitle section__subtitle--spaced">Keywords to Add for Recruiter Visibility</h3>
+              <div class="section__table-wrap">
+                <table class="gap-table">
+                  <thead>
+                    <tr>
+                      <th>Keyword</th>
+                      <th>Importance</th>
+                      <th>Where to Place</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (kw of recruiterKeywords; track kw.keyword) {
+                      <tr>
+                        <td class="gap-table__dim">{{ kw.keyword }}</td>
+                        <td>
+                          <span class="importance-badge" [class]="getImportanceClass(kw.importance)">
+                            {{ kw.importance }}
+                          </span>
+                        </td>
+                        <td class="gap-table__expected">{{ kw.where_to_place }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            <!-- Backward compat fallback: old keyword_coverage_table for pre-update reports -->
+            @if (!gapNarrative && skillsMissingOnLinkedin.length === 0 && keywordCoverage.length > 0) {
+              @if (missingKeywords.length > 0) {
+                <h3 class="section__subtitle">Skills/Keywords Missing on LinkedIn</h3>
+                <div class="section__table-wrap">
+                  <table class="gap-table">
+                    <thead>
+                      <tr>
+                        <th>Keyword</th>
+                        <th>Where to Add</th>
+                        <th>Suggested Phrase</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (kw of missingKeywords; track kw.keyword) {
+                        <tr>
+                          <td class="gap-table__dim">{{ kw.keyword }}</td>
+                          <td>{{ kw.where_to_add }}</td>
+                          <td class="gap-table__phrase">{{ kw.exact_phrase }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (presentKeywords.length > 0) {
+                <h3 class="section__subtitle section__subtitle--spaced">Keywords Already Present</h3>
+                <div class="keyword-chips__list">
+                  @for (kw of presentKeywords; track kw.keyword) {
+                    <span class="keyword-chip keyword-chip--present">{{ kw.keyword }}</span>
+                  }
+                </div>
+              }
+            }
+          }
+
+          <!-- Empty state (no LinkedIn data and no narrative) -->
+          @if (!gapNarrative && !isLinkedinDataOk && !needsLinkedinDataBanner) {
+            <div class="empty-state">
+              <div class="empty-state__icon">&#128269;</div>
+              <p class="empty-state__text">No LinkedIn gap analysis available.</p>
+            </div>
+          }
+
+        </section>
+      }
+
+      <!-- Headlines -->
+      @case ('headlines') {
+        @if (headlineOptions.length > 0) {
+          <section class="section">
+            <div class="headline-list">
+              @for (headline of headlineOptions; track $index) {
+                <div class="headline-card">
+                  <span class="headline-card__number">{{ $index + 1 }}</span>
+                  <span class="headline-card__text">{{ headline }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#9997;</div>
+            <p class="empty-state__text">No headline options available.</p>
+          </div>
+        }
+      }
+
+      <!-- About -->
+      @case ('about') {
+        @if (aboutShort || aboutLong) {
+          <section class="section">
+            @if (aboutShort) {
+              <div class="text-preview">
+                <h3 class="text-preview__title">Short Version</h3>
+                <p class="text-preview__body">{{ aboutShort }}</p>
+              </div>
+            }
+            @if (aboutLong) {
+              <div class="collapsible" style="margin-top: 1rem;">
+                <button class="collapsible__header" (click)="togglePanel('about_long')">
+                  <span class="collapsible__title">Long Version</span>
+                  <span class="collapsible__icon">{{ isPanelExpanded('about_long') ? '&#8722;' : '+' }}</span>
+                </button>
+                @if (isPanelExpanded('about_long')) {
+                  <div class="collapsible__body">
+                    <p class="text-preview__body">{{ aboutLong }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#128221;</div>
+            <p class="empty-state__text">No about section content available.</p>
+          </div>
+        }
+      }
+
+      <!-- Experience -->
+      @case ('experience') {
+        @if (experienceRewrites.length > 0) {
+          <section class="section">
+            @for (exp of experienceRewrites; track exp.role_title) {
+              <div class="experience-card">
+                <h3 class="experience-card__role">{{ exp.role_title }}</h3>
+                <p class="experience-card__company">{{ exp.company }}</p>
+                <ul class="experience-card__bullets">
+                  @for (bullet of exp.rewrite_bullets; track $index) {
+                    <li>{{ bullet }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </section>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#128188;</div>
+            <p class="empty-state__text">No experience rewrite suggestions available.</p>
+          </div>
+        }
+      }
+
+      <!-- Skills -->
+      @case ('skills') {
+        @if (skillsOptimized.pinned_top_15?.length) {
+          <section class="section">
+            <h3 class="section__subtitle">Top 15 Pinned Skills</h3>
+            <div class="keyword-chips__list">
+              @for (skill of skillsOptimized.pinned_top_15; track $index) {
+                <span class="keyword-chip">{{ skill }}</span>
+              }
+            </div>
+
+            @if (getGroupKeys().length > 0) {
+              <h3 class="section__subtitle section__subtitle--spaced">Grouped Skills</h3>
+              @for (group of getGroupKeys(); track group) {
+                <div class="skill-group">
+                  <h4 class="skill-group__title">{{ getGroupLabel(group) }}</h4>
+                  <div class="keyword-chips__list">
+                    @for (skill of getGroupSkills(group); track $index) {
+                      <span class="keyword-chip keyword-chip--secondary">{{ skill }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            }
+          </section>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#11088;</div>
+            <p class="empty-state__text">No optimized skills available.</p>
+          </div>
+        }
+      }
+
+      <!-- Action Plan -->
+      @case ('action_plan') {
+        @if (profileChanges.length || fivePosts.length || commentStrategy.length || followUp.length) {
+          <section class="section">
+            @if (profileChanges.length) {
+              <div class="plan-phase">
+                <h3 class="plan-phase__title">Day 1-2: Profile Changes</h3>
+                <ul class="plan-checklist">
+                  @for (item of profileChanges; track $index) {
+                    <li class="plan-checklist__item">{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
+            @if (fivePosts.length) {
+              <div class="plan-phase">
+                <h3 class="plan-phase__title">Content Plan (5 Posts)</h3>
+                @for (post of fivePosts; track post.title) {
+                  <div class="post-card">
+                    <h4 class="post-card__title">{{ post.title }}</h4>
+                    <ul class="post-card__outline">
+                      @for (point of post.outline; track $index) {
+                        <li>{{ point }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (commentStrategy.length) {
+              <div class="plan-phase">
+                <h3 class="plan-phase__title">Comment Strategy</h3>
+                @for (strategy of commentStrategy; track strategy.who_to_comment_on) {
+                  <div class="strategy-card">
+                    <strong>{{ strategy.who_to_comment_on }}</strong>
+                    <div class="keyword-chips__list" style="margin-top: 0.5rem;">
+                      @for (topic of strategy.topics; track $index) {
+                        <span class="keyword-chip keyword-chip--secondary">{{ topic }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (followUp.length) {
+              <div class="plan-phase">
+                <h3 class="plan-phase__title">Follow-Up Actions</h3>
+                <ul class="plan-checklist">
+                  @for (item of followUp; track $index) {
+                    <li class="plan-checklist__item">{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </section>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state__icon">&#128197;</div>
+            <p class="empty-state__text">No action plan available.</p>
+          </div>
+        }
+      }
+
+      <!-- Next Steps -->
+      @case ('confirm') {
+        @if (learningGoals?.has_data && learningGoals?.learning) {
+          <div class="next-steps">
+            <!-- Learning -->
+            <div class="next-steps__section">
+              <h3 class="next-steps__heading">&#128218; Learning</h3>
+              <div class="next-steps__grid">
+                <div class="next-steps__card next-steps__card--core">
+                  <h4 class="next-steps__card-title">Core</h4>
+                  <ul class="next-steps__list">
+                    @for (item of learningGoals?.learning?.core ?? []; track $index) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                </div>
+                <div class="next-steps__card next-steps__card--agile">
+                  <h4 class="next-steps__card-title">Agile</h4>
+                  <ul class="next-steps__list">
+                    @for (item of learningGoals?.learning?.agile ?? []; track $index) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                </div>
+                <div class="next-steps__card next-steps__card--ai">
+                  <h4 class="next-steps__card-title">AI</h4>
+                  <ul class="next-steps__list">
+                    @for (item of learningGoals?.learning?.ai ?? []; track $index) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <!-- Mentoring -->
+            <div class="next-steps__section">
+              <h3 class="next-steps__heading">&#129309; Mentoring</h3>
+              <div class="next-steps__text-card">
+                <p>{{ learningGoals?.mentoring }}</p>
+              </div>
+            </div>
+            <!-- Coaching -->
+            <div class="next-steps__section">
+              <h3 class="next-steps__heading">&#127919; Coaching</h3>
+              <div class="next-steps__text-card">
+                <p>{{ learningGoals?.coaching }}</p>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="confirm-section">
+            <div class="confirm-section__icon">&#128640;</div>
+            <h2 class="confirm-section__title">Next Steps</h2>
+            <p class="confirm-section__desc">No learning goals data available for your focus area.</p>
+          </div>
+        }
+      }
+    }
+  }
+</div>

@@ -1,0 +1,32 @@
+// Top-level tab switcher only — sub-tab and report content styles
+// live in report-renderer.component.scss
+
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 1.5rem;
+
+  &__btn {
+    flex: 1;
+    padding: 0.875rem 1.25rem;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #718096;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: -2px;
+
+    &:hover {
+      color: #4a5568;
+      background: #f7fafc;
+    }
+
+    &--active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<section class="testimonials">
+  <div class="testimonials__container">
+    <!-- Section Header -->
+    <div class="testimonials__header">
+      <span class="testimonials__badge">Testimonials</span>
+      <h2 class="testimonials__title">
+        Trusted by <span class="testimonials__title-accent">professionals</span>
+      </h2>
+    </div>
+
+    <!-- Testimonial Cards -->
+    <div class="testimonials__grid">
+      @for (testimonial of testimonials; track testimonial.name) {
+        <div class="testimonials__card">
+          <!-- Stars -->
+          <div class="testimonials__stars">
+            @for (star of [1,2,3,4,5]; track star) {
+              <svg viewBox="0 0 24 24" fill="#f6ad55" width="20" height="20">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+              </svg>
+            }
+          </div>
+
+          <!-- Quote -->
+          <p class="testimonials__quote">"{{ testimonial.quote }}"</p>
+
+          <!-- Author -->
+          <div class="testimonials__author">
+            <div
+              class="testimonials__avatar"
+              [style.background-color]="testimonial.avatarColor">
+              {{ testimonial.initials }}
+            </div>
+            <div class="testimonials__author-info">
+              <span class="testimonials__author-name">{{ testimonial.name }}</span>
+              <span class="testimonials__author-role">{{ testimonial.role }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

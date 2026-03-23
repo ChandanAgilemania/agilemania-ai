@@ -1,0 +1,144 @@
+<div class="crs">
+  <!-- Loading State -->
+  @if (state() === 'loading') {
+    <div class="crs__loading">
+      <div class="crs__spinner"></div>
+      <p>Loading Career Risk Scanner...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (state() === 'error') {
+    <div class="crs__error">
+      <div class="crs__error-icon">!</div>
+      <h2 class="crs__error-title">Something went wrong</h2>
+      <p class="crs__error-message">{{ errorMessage() }}</p>
+      <button class="crs__btn crs__btn--primary" (click)="retry()">Try Again</button>
+    </div>
+  }
+
+  <!-- Submitting State -->
+  @if (state() === 'submitting') {
+    <div class="crs__loading">
+      <div class="crs__spinner"></div>
+      <p>Submitting your answers...</p>
+    </div>
+  }
+
+  <!-- Polling State -->
+  @if (state() === 'polling') {
+    <div class="crs__polling">
+      <div class="crs__spinner crs__spinner--lg"></div>
+      <h2 class="crs__polling-title">Analyzing Your Career Risk</h2>
+      <p class="crs__polling-message">{{ pollingMessage() }}</p>
+      <div class="crs__polling-dots">
+        <span class="crs__polling-dot"></span>
+        <span class="crs__polling-dot"></span>
+        <span class="crs__polling-dot"></span>
+      </div>
+    </div>
+  }
+
+  <!-- Wizard State -->
+  @if (state() === 'wizard') {
+    <!-- Header -->
+    <div class="crs__header">
+      <h1 class="crs__title">Career Risk Scanner</h1>
+      <p class="crs__subtitle">
+        Answer the following questions to get a comprehensive career risk assessment.
+      </p>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="crs__progress">
+      <div class="crs__progress-bar">
+        <div class="crs__progress-fill" [style.width.%]="progressPercent()"></div>
+      </div>
+      <span class="crs__progress-text">
+        Section {{ currentSectionIndex() + 1 }} of {{ totalSections() }}
+      </span>
+    </div>
+
+    <!-- Section -->
+    @if (currentSection(); as section) {
+      <div class="crs__section">
+        <h2 class="crs__section-name">{{ section.section_name }}</h2>
+
+        <!-- Honesty note on first section -->
+        @if (currentSectionIndex() === 0) {
+          <div class="crs__honesty-note">
+            Please answer honestly. This scan works best when answers reflect your real work situation.
+          </div>
+        }
+
+        <!-- Questions -->
+        <div class="crs__questions">
+          @for (question of section.questions; track question.question_number) {
+            <div class="crs__question">
+              <div class="crs__question-header">
+                <span class="crs__question-number">Q{{ question.question_number }}</span>
+                <span class="crs__question-text">{{ question.question_text }}</span>
+                @if (question.is_optional) {
+                  <span class="crs__badge crs__badge--optional">Optional</span>
+                }
+              </div>
+
+              <div class="crs__options">
+                @for (option of question.options; track $index) {
+                  <label
+                    class="crs__option"
+                    [class.crs__option--selected]="isSelected(question.question_number, $index)"
+                    (click)="selectOption(question.question_number, $index)">
+                    <span class="crs__option-radio">
+                      @if (isSelected(question.question_number, $index)) {
+                        <span class="crs__option-radio-dot"></span>
+                      }
+                    </span>
+                    <span class="crs__option-label">{{ option.label }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Footer Navigation -->
+    <div class="crs__footer">
+      <button
+        class="crs__btn crs__btn--outline"
+        [disabled]="isFirstSection()"
+        (click)="prevSection()">
+        Previous
+      </button>
+
+      @if (!isLastSection()) {
+        <button
+          class="crs__btn crs__btn--primary"
+          [disabled]="!currentSectionValid()"
+          (click)="nextSection()">
+          Next
+        </button>
+      } @else {
+        <button
+          class="crs__btn crs__btn--primary crs__btn--submit"
+          [disabled]="!currentSectionValid()"
+          (click)="submitScan()">
+          Submit Scan
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Results State -->
+  @if (state() === 'results' && scanResult(); as result) {
+    <div class="crs__results-header">
+      <h1 class="crs__title">Your Career Risk Report</h1>
+      <button class="crs__btn crs__btn--outline crs__btn--sm" routerLink="/profile">
+        Back to Profile
+      </button>
+    </div>
+    <app-crs-results [result]="result" />
+  }
+</div>

@@ -1,0 +1,50 @@
+<div class="cnb-page">
+
+  <!-- Loading State -->
+  @if (state() === 'loading') {
+    <div class="cnb-page__loading">
+      <div class="cnb-page__spinner"></div>
+      <p>Loading Career Narrative Builder...</p>
+    </div>
+  }
+
+  <!-- Generating / Polling State -->
+  @if (state() === 'generating' || state() === 'polling') {
+    <div class="cnb-page__polling">
+      <div class="cnb-page__spinner cnb-page__spinner--lg"></div>
+      <h2 class="cnb-page__polling-title">Crafting Your Career Narrative</h2>
+      <p class="cnb-page__polling-message">{{ pollingMessage() }}</p>
+      <div class="cnb-page__polling-dots">
+        <span class="cnb-page__dot"></span>
+        <span class="cnb-page__dot"></span>
+        <span class="cnb-page__dot"></span>
+      </div>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (state() === 'error') {
+    <div class="cnb-page__error">
+      <div class="cnb-page__error-icon">!</div>
+      <h2 class="cnb-page__error-title">Something went wrong</h2>
+      <p class="cnb-page__error-message">{{ errorMessage() }}</p>
+      <div class="cnb-page__error-actions">
+        <button class="cnb-page__btn cnb-page__btn--primary" (click)="retry()">Try Again</button>
+        <a routerLink="/profile" class="cnb-page__btn cnb-page__btn--outline">Back to Profile</a>
+      </div>
+    </div>
+  }
+
+  <!-- Results State -->
+  @if (state() === 'results' && narrativeContent(); as content) {
+    <header class="cnb-page__header">
+      <h1 class="cnb-page__title">Career Narrative Builder</h1>
+      <p class="cnb-page__subtitle">
+        Your personalised career narrative, strengths, and interview preparation — all powered by AI.
+      </p>
+    </header>
+
+    <app-narrative-results [narrative]="content" />
+  }
+
+</div>

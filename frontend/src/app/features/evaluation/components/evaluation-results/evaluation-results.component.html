@@ -1,0 +1,239 @@
+<!-- Loading State -->
+@if (isEvaluating() || isLoading()) {
+  <app-evaluation-loading />
+}
+
+<!-- Error State -->
+@if (error()) {
+  <div class="eval-results">
+    <div class="eval-results__alert">
+      <p>{{ error() }}</p>
+      <button class="eval-results__btn eval-results__btn--primary" (click)="runEvaluation()">
+        Try Again
+      </button>
+    </div>
+  </div>
+}
+
+<!-- Results -->
+@if (!isEvaluating() && !isLoading() && evaluation()) {
+  <div class="eval-results">
+    <header class="eval-results__header">
+      <h1 class="eval-results__title">Your Career Evaluation</h1>
+      <p class="eval-results__subtitle">
+        {{ evaluation()?.evaluation?.target_role }} &middot; {{ evaluation()?.evaluation?.target_country }}
+      </p>
+      @if (evaluation()?.from_cache) {
+        <span class="eval-results__badge">From Cache</span>
+      }
+    </header>
+
+    <!-- Score Cards -->
+    <section class="eval-results__scores">
+      <div class="score-card" [class]="getScoreClass(scores()?.rri || 0)">
+        <div class="score-card__value">{{ scores()?.rri | number:'1.0-0' }}</div>
+        <div class="score-card__label">Role Readiness Index</div>
+        <div class="score-card__bar">
+          <div class="score-card__bar-fill" [style.width.%]="scores()?.rri || 0"></div>
+        </div>
+      </div>
+
+      <div class="score-card" [class]="getScoreClass(scores()?.ats_score || 0)">
+        <div class="score-card__value">{{ scores()?.ats_score | number:'1.0-0' }}</div>
+        <div class="score-card__label">ATS Alignment</div>
+        <div class="score-card__bar">
+          <div class="score-card__bar-fill" [style.width.%]="scores()?.ats_score || 0"></div>
+        </div>
+      </div>
+
+      <div class="score-card" [class]="getScoreClass(scores()?.ai_index || 0)">
+        <div class="score-card__value">{{ scores()?.ai_index | number:'1.0-0' }}</div>
+        <div class="score-card__label">AI Fluency</div>
+        <div class="score-card__bar">
+          <div class="score-card__bar-fill" [style.width.%]="scores()?.ai_index || 0"></div>
+        </div>
+      </div>
+
+      <div class="score-card" [class]="getScoreClass(scores()?.market_fit || 0)">
+        <div class="score-card__value">{{ scores()?.market_fit | number:'1.0-0' }}</div>
+        <div class="score-card__label">Market Fit</div>
+        <div class="score-card__bar">
+          <div class="score-card__bar-fill" [style.width.%]="scores()?.market_fit || 0"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Executive Summary -->
+    @if (getSummaryBullets().length > 0) {
+      <section class="eval-results__section">
+        <h2 class="eval-results__section-title">Executive Summary</h2>
+        <ul class="eval-results__list">
+          @for (bullet of getSummaryBullets(); track $index) {
+            <li class="eval-results__list-item">{{ bullet }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <!-- Strengths & Gaps -->
+    <div class="eval-results__columns">
+      <!-- Strengths -->
+      <section class="eval-results__section eval-results__section--strengths">
+        <h2 class="eval-results__section-title">
+          <span class="eval-results__section-icon">✅</span>
+          Key Strengths
+        </h2>
+        @if (getStrengths().length > 0) {
+          <ul class="eval-results__list">
+            @for (strength of getStrengths(); track $index) {
+              <li class="eval-results__list-item eval-results__list-item--strength">
+                @if ($any(strength).dimension_name) {
+                  <span class="eval-results__dim-badge">{{ $any(strength).dimension_name }}</span>
+                }
+                {{ $any(strength).why || strength }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="eval-results__empty">No strengths data available.</p>
+        }
+      </section>
+
+      <!-- Gaps -->
+      <section class="eval-results__section eval-results__section--gaps">
+        <h2 class="eval-results__section-title">
+          <span class="eval-results__section-icon">⚠️</span>
+          Critical Gaps
+        </h2>
+        @if (getGaps().length > 0) {
+          <ul class="eval-results__list">
+            @for (gap of getGaps(); track $index) {
+              <li class="eval-results__list-item eval-results__list-item--gap">
+                @if ($any(gap).dimension_name) {
+                  <span class="eval-results__dim-badge eval-results__dim-badge--gap">{{ $any(gap).dimension_name }}</span>
+                }
+                {{ $any(gap).why || gap }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="eval-results__empty">No gaps identified.</p>
+        }
+      </section>
+    </div>
+
+    <!-- Dimension Scores Table -->
+    @if (getDimensionScores().length > 0) {
+      <section class="eval-results__section">
+        <h2 class="eval-results__section-title">Dimension Scores</h2>
+        <div class="eval-results__table-wrap">
+          <table class="eval-results__table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Score</th>
+                <th>Evidence</th>
+                <th>Framework</th>
+                <th>Gap</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (dim of getDimensionScores(); track dim.dimension_id) {
+                <tr [class.eval-results__row--gap]="dim.gap_type">
+                  <td class="eval-results__dim-name">{{ dim.dimension_name }}</td>
+                  <td>
+                    <span class="eval-results__score-badge" [class]="getScoreClass(dim.final_dimension_score * 20)">
+                      {{ dim.final_dimension_score | number:'1.1-1' }}/5
+                    </span>
+                  </td>
+                  <td>L{{ dim.evidence_cv }}</td>
+                  <td>{{ dim.fw_applied ? 'Applied' : (dim.fw_listed ? 'Listed' : 'Missing') }}</td>
+                  <td>
+                    @if (dim.gap_type) {
+                      <span class="eval-results__gap-badge">{{ dim.gap_type }}</span>
+                    } @else {
+                      <span class="eval-results__ok-badge">OK</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- CV Preview -->
+    @if (getCvPreviewA() || getCvPreviewB()) {
+      <section class="eval-results__section">
+        <h2 class="eval-results__section-title">CV Preview</h2>
+        <div class="eval-results__previews">
+          @if (getCvPreviewA()) {
+            <div class="eval-results__preview-card">
+              <h3>Conservative Version</h3>
+              <pre class="eval-results__preview-text">{{ getCvPreviewA() }}</pre>
+            </div>
+          }
+          @if (getCvPreviewB()) {
+            <div class="eval-results__preview-card">
+              <h3>Strong Version</h3>
+              <pre class="eval-results__preview-text">{{ getCvPreviewB() }}</pre>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Download Buttons -->
+    <section class="eval-results__downloads">
+      <h2 class="eval-results__section-title">Download Reports</h2>
+      <p class="eval-results__credits-info">
+        You have <strong>{{ userCredits() }}</strong> credit{{ userCredits() !== 1 ? 's' : '' }} remaining.
+        Each download costs 1 credit.
+      </p>
+      <div class="eval-results__download-buttons">
+        <button
+          class="eval-results__download-btn"
+          (click)="downloadReport('SKILL_GAP')"
+          [disabled]="downloadingType() !== null">
+          @if (downloadingType() === 'SKILL_GAP') {
+            <span class="eval-results__spinner"></span> Downloading...
+          } @else {
+            📊 Download Skill Gap Report
+          }
+        </button>
+
+        <button
+          class="eval-results__download-btn"
+          (click)="downloadReport('CV_OPT')"
+          [disabled]="downloadingType() !== null">
+          @if (downloadingType() === 'CV_OPT') {
+            <span class="eval-results__spinner"></span> Downloading...
+          } @else {
+            📄 Download Optimized CV
+          }
+        </button>
+
+        <button
+          class="eval-results__download-btn"
+          (click)="downloadReport('LINKEDIN_OPT')"
+          [disabled]="downloadingType() !== null">
+          @if (downloadingType() === 'LINKEDIN_OPT') {
+            <span class="eval-results__spinner"></span> Downloading...
+          } @else {
+            💼 Download LinkedIn Plan
+          }
+        </button>
+      </div>
+    </section>
+  </div>
+}
+
+<!-- Insufficient Credits Modal -->
+@if (showCreditsModal()) {
+  <app-insufficient-credits-modal
+    [creditsAvailable]="userCredits()"
+    [creditsRequired]="1"
+    (close)="closeCreditsModal()"
+    (upgrade)="handleUpgrade()" />
+}
